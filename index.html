@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Finance Manager</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f2f4f7;
+      color: #333;
+    }
+
+    header {
+      background: #1976d2;
+      color: #fff;
+      padding: 16px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .container {
+      padding: 16px;
+    }
+
+    .balance {
+      background: #fff;
+      padding: 16px;
+      border-radius: 10px;
+      text-align: center;
+      font-size: 22px;
+      margin-bottom: 16px;
+    }
+
+    input, select, button {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 10px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      box-sizing: border-box;
+    }
+
+    button {
+      background: #1976d2;
+      color: #fff;
+      border: none;
+    }
+
+    button:active {
+      opacity: 0.9;
+    }
+
+    .list {
+      background: #fff;
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    .item:last-child {
+      border-bottom: none;
+    }
+
+    .income {
+      color: green;
+      font-weight: bold;
+    }
+
+    .expense {
+      color: red;
+      font-weight: bold;
+    }
+
+    .delete {
+      color: #999;
+      font-size: 14px;
+      cursor: pointer;
+      margin-left: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  Finance Manager
+</header>
+
+<div class="container">
+
+  <div class="balance">
+    Balance: <span id="balance">0</span>
+  </div>
+
+  <input type="text" id="title" placeholder="Title (e.g. Salary, Food)">
+  <input type="number" id="amount" placeholder="Amount">
+
+  <select id="type">
+    <option value="income">Income</option>
+    <option value="expense">Expense</option>
+  </select>
+
+  <button onclick="addTransaction()">Add Transaction</button>
+
+  <div class="list" id="list"></div>
+
+</div>
+
+<script>
+  // ===== STORAGE =====
+  let transactions = JSON.parse(localStorage.getItem("transactions")) || [];
+
+  // ===== INIT =====
+  updateUI();
+
+  // ===== ADD TRANSACTION =====
+  function addTransaction() {
+    const title = document.getElementById("title").value.trim();
+    const amount = Number(document.getElementById("amount").value);
+    const type = document.getElementById("type").value;
+
+    if (title === "" || amount <= 0) return;
+
+    transactions.push({
+      id: Date.now(),
+      title,
+      amount,
+      type
+    });
+
+    save();
+    clearInputs();
+    updateUI();
+  }
+
+  // ===== DELETE TRANSACTION =====
+  function deleteTransaction(id) {
+    transactions = transactions.filter(t => t.id !== id);
+    save();
+    updateUI();
+  }
+
+  // ===== SAVE =====
+  function save() {
+    localStorage.setItem("transactions", JSON.stringify(transactions));
+  }
+
+  // ===== CLEAR INPUTS =====
+  function clearInputs() {
+    document.getElementById("title").value = "";
+    document.getElementById("amount").value = "";
+  }
+
+  // ===== UPDATE UI =====
+  function updateUI() {
+    const list = document.getElementById("list");
+    list.innerHTML = "";
+
+    let balance = 0;
+
+    transactions.forEach(t => {
+      balance += t.type === "income" ? t.amount : -t.amount;
+
+      const div = document.createElement("div");
+      div.className = "item";
+
+      div.innerHTML = `
+        <span>${t.title}</span>
+        <span>
+          <span class="${t.type}">
+            ${t.type === "income" ? "+" : "-"}${t.amount}
+          </span>
+          <span class="delete" onclick="deleteTransaction(${t.id})">
+            ✕
+          </span>
+        </span>
+      `;
+
+      list.appendChild(div);
+    });
+
+    document.getElementById("balance").innerText = balance;
+  }
+</script>
+
+</body>
+</html>
